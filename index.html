@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A-22-125-Hanum Zaqiah Permatasari</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI'; }
+body { background:#f4f6f9; }
+
+header {
+    background:#c40000;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.container {
+    max-width:950px;
+    margin:20px auto;
+    padding:15px;
+}
+
+.card {
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* INPUT */
+.input-box {
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.input-box input {
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button {
+    background:#c40000;
+    color:white;
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover { background:#900000; }
+
+/* PDF NAV */
+.controls {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+canvas {
+    width:100%;
+    border-radius:10px;
+    border:1px solid #ddd;
+}
+
+/* GDRIVE */
+iframe {
+    width:100%;
+    height:600px;
+    border:none;
+    border-radius:10px;
+    display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>A-22-125-Hanum Zaqiah Permatasari</h2>
+</header>
+
+<div class="container">
+<div class="card">
+
+<!-- 🔥 INPUT (TERLIHAT NORMAL) -->
+<div class="input-box">
+    <input type="text" id="link"
+    value="https://drive.google.com/file/d/1ewNhvYGoxFjso9puvNEKWY0a41lAOUaZ/view?usp=sharing">
+    
+    <button onclick="bukaDrive()">Buka Referensi</button>
+</div>
+
+<!-- PDF CONTROL -->
+<div class="controls">
+    <button onclick="prevPage()">‹</button>
+
+    <div>
+        <span id="page_num">1</span> / <span id="page_count">0</span>
+        <input type="number" id="jump" style="width:60px;">
+        <button onclick="jumpPage()">Go</button>
+    </div>
+
+    <button onclick="nextPage()">›</button>
+</div>
+
+<!-- PDF -->
+<canvas id="pdf-render"></canvas>
+
+<!-- GDRIVE -->
+<iframe id="driveViewer"></iframe>
+
+</div>
+</div>
+
+<script>
+let pdfDoc = null;
+let pageNum = 1;
+let scale = 1.5;
+
+const canvas = document.getElementById('pdf-render');
+const ctx = canvas.getContext('2d');
+
+const pdfUrl = "https://hanumzaqiah.github.io/daily1/modul1_compressed.pdf";
+
+// LOAD PDF DEFAULT
+pdfjsLib.getDocument(pdfUrl).promise.then(function(pdf){
+    pdfDoc = pdf;
+    document.getElementById('page_count').textContent = pdf.numPages;
+    renderPage(pageNum);
+});
+
+function renderPage(num){
+    pdfDoc.getPage(num).then(function(page){
+        let viewport = page.getViewport({ scale: scale });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        page.render({ canvasContext: ctx, viewport: viewport });
+        document.getElementById('page_num').textContent = num;
+    });
+}
+
+function nextPage(){
+    if(pageNum >= pdfDoc.numPages) return;
+    pageNum++;
+    renderPage(pageNum);
+}
+
+function prevPage(){
+    if(pageNum <= 1) return;
+    pageNum--;
+    renderPage(pageNum);
+}
+
+function jumpPage(){
+    let val = document.getElementById("jump").value;
+    if(val >= 1 && val <= pdfDoc.numPages){
+        pageNum = parseInt(val);
+        renderPage(pageNum);
+    }
+}
+
+// 🔥 BUKA GDRIVE (HALUS)
+function bukaDrive(){
+    let link = document.getElementById("link").value;
+
+    let id = link.split("/d/")[1].split("/")[0];
+    let preview = "https://drive.google.com/file/d/" + id + "/preview";
+
+    document.getElementById("driveViewer").src = preview;
+
+    document.getElementById("pdf-render").style.display = "none";
+    document.querySelector(".controls").style.display = "none";
+    document.getElementById("driveViewer").style.display = "block";
+}
+</script>
+
+</body>
+</html>
